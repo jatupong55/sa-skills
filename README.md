@@ -1,92 +1,158 @@
-# SA Document Tools
+# คู่มือ SA Document Tools
 
-A prototype Claude Code plugin for common Systems Analyst document work. It provides three manually invoked skills:
+SA Document Tools เป็นปลั๊กอินต้นแบบสำหรับ **Claude Code** ช่วย SA วิเคราะห์ ร่าง และแก้ไขเอกสารซอฟต์แวร์ มี 3 สกิลให้เลือกตามงาน คู่มือนี้อธิบายวิธีติดตั้ง ตั้งค่าไฟล์ ClaudeDocs และเรียกใช้แต่ละสกิล
 
-- `sa-doc-analyzer` analyzes existing documents and reports source-backed facts, gaps, conflicts, assumptions, and questions.
-- `sa-doc-drafter` creates requirements, API specifications, architecture decision records, or test plans from a brief.
-- `sa-doc-editor` updates an existing document while preserving its terminology and unrelated sections.
+> **อ่านก่อนตั้งค่าไฟล์ลับ:** เมื่อสกิลอ่าน ClaudeDocs แล้ว เนื้อหาจะถูกใส่ใน context ของ Claude Code และส่งไปยัง model provider ที่กำหนดไว้ รวมถึงอาจอยู่ใน session transcript หากนโยบายของคุณห้ามส่งข้อมูลออกจากเครื่อง อย่าตั้งค่าเปิดให้อ่านไฟล์นี้
 
-The prototype uses Markdown as its output format. It accepts Markdown and UTF-8 plain text as source files. It does not convert or round-trip edit DOCX, PDF, spreadsheets, or slide decks.
+## เริ่มใช้งาน
 
-## Confidential ClaudeDocs reference
+### สิ่งที่ต้องมี
 
-Every skill attempts to load one private ClaudeDocs text file before doing its work. The location is configured separately on each machine; the repository contains no real path or private content.
+- ติดตั้ง Claude Code แล้ว
+- Python 3.9 ขึ้นไป
+- ไฟล์ ClaudeDocs ที่ต้องการให้สกิลใช้เป็นแนวทาง
+- Provider และบัญชีที่ได้รับอนุญาตให้ประมวลผลข้อมูลในไฟล์นั้น
 
-Claude Code sends prompts and model context to the configured model provider. Loading this reference puts its contents into that context and may place them in the Claude Code session transcript. The helper does not make network calls or save the source to disk, but it cannot keep loaded content local. Review [Claude Code data usage](https://code.claude.com/docs/en/data-usage) and confirm that the provider and account policy are approved for the reference before enabling it.
+### ดาวน์โหลดและเปิดปลั๊กอิน
 
-In PowerShell, configure the current shell before starting Claude Code:
+เปิด PowerShell หรือ Bash แล้วรันคำสั่งจากโฟลเดอร์ที่ต้องการเก็บ repo:
+
+**Windows PowerShell**
 
 ```powershell
+git clone --branch sa-document-tools-prototype https://github.com/jatupong55/sa-skills.git
+Set-Location sa-skills
 $env:SA_CLAUDE_DOCS_PATH = 'C:\path\on\this\machine\ClaudeDocs.md'
 $env:SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT = '1'
 py -3 --version
 claude --plugin-dir .
 ```
 
-In Bash:
+**macOS, Linux หรือ Bash**
 
 ```bash
+git clone --branch sa-document-tools-prototype https://github.com/jatupong55/sa-skills.git
+cd sa-skills
 export SA_CLAUDE_DOCS_PATH='/path/on/this/machine/ClaudeDocs.md'
 export SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1
 python3 --version
 claude --plugin-dir .
 ```
 
-Use Python 3.9 or later. Set `SA_CLAUDE_DOCS_PATH` to the absolute path of one UTF-8 Markdown or plain-text file; an extensionless text file is also accepted. A directory, symbolic link or reparse point in any path component, UNC path, remote Windows drive, unsupported file type, unreadable file, or file larger than 1 MiB is rejected. On POSIX systems, the helper cannot reliably detect every network-mounted filesystem, so configure a local file path. The loader checks `SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1` before inspecting or opening the file. If either variable is absent or invalid, each skill stops before reading ClaudeDocs.
+เปลี่ยนค่าพาธตัวอย่างให้ตรงกับตำแหน่งไฟล์บนเครื่องของคุณ พาธและไฟล์จริงเป็นข้อมูลลับ จึงไม่ควรใส่ไว้ใน repo หรือส่งให้ผู้อื่น
 
-Leave the opt-in unset unless your organization's approved model provider may process this content. If the content must never leave the machine, do not enable these skills with a hosted model endpoint.
+ค่าตัวแปรข้างต้นมีผลกับ terminal session ที่ตั้งค่าไว้ หากเปิด terminal ใหม่ ให้ตั้งค่าอีกครั้ง
 
-The skills are manual-only because of the private reference. They do not run automatically based on a prompt. After starting Claude Code with this plugin, invoke one explicitly:
+## ตั้งค่า ClaudeDocs
+
+ตัวแปรที่ใช้มี 2 ค่า:
+
+| ตัวแปร | ใช้ทำอะไร |
+| --- | --- |
+| `SA_CLAUDE_DOCS_PATH` | พาธแบบ absolute ไปยังไฟล์ ClaudeDocs หนึ่งไฟล์บนเครื่องนั้น |
+| `SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1` | ยืนยันให้ helper อ่านไฟล์และนำเนื้อหาเข้า context ของ Claude Code |
+
+ก่อนเริ่มงาน สกิลทุกตัวจะเรียกตัวช่วยเพื่ออ่าน ClaudeDocs ตามพาธที่ตั้งไว้ ตำแหน่งไฟล์แต่ละเครื่องไม่จำเป็นต้องเหมือนกัน ให้ตั้ง `SA_CLAUDE_DOCS_PATH` แยกบนแต่ละเครื่อง ตัวช่วยจะหยุดโดยไม่อ่านไฟล์ หากขาดพาธหรือไม่ได้ตั้ง opt-in อย่างชัดเจน
+
+ไฟล์ที่รองรับคือ Markdown หรือข้อความ UTF-8 ขนาดไม่เกิน 1 MiB จะใช้ไฟล์ไม่มีนามสกุลก็ได้ แต่ต้องระบุไฟล์เดียว ห้ามระบุโฟลเดอร์ ตัวช่วยปฏิเสธ symbolic link/reparse point, UNC path และ remote Windows drive ด้วย ส่วนบน POSIX ไม่สามารถตรวจจับ network mount ได้ทุกรูปแบบ จึงควรใช้ไฟล์ใน local drive
+
+ตัวช่วยอ่านไฟล์โดยไม่เรียก network API และไม่เขียนเนื้อหาต้นฉบับลงดิสก์ แต่เมื่อ Claude Code ใช้เนื้อหานั้นแล้ว จะถือว่าเนื้อหาถูกส่งเข้า model context และอาจถูกบันทึกใน session ตามการตั้งค่าของ provider โปรดอ่าน [นโยบายการใช้ข้อมูลของ Claude Code](https://code.claude.com/docs/en/data-usage) ก่อนเปิดใช้
+
+## เลือกสกิลให้ตรงกับงาน
+
+| สกิล | ใช้เมื่อ | ต้องมี | ผลลัพธ์ |
+| --- | --- | --- | --- |
+| `sa-doc-analyzer` | ต้องการตรวจและทำความเข้าใจเอกสารที่มีอยู่ | เอกสารต้นทางอย่างน้อยหนึ่งไฟล์ | สรุปเนื้อหา ข้อเท็จจริง ช่องว่าง ความขัดแย้ง สมมติฐาน และคำถาม พร้อมอ้างอิงตำแหน่งเมื่อระบุได้ |
+| `sa-doc-drafter` | ต้องการสร้างเอกสาร SA จาก brief หรือโน้ต | brief หรือคำอธิบายเป้าหมายเอกสาร | เอกสาร Markdown ตาม template ที่เลือก พร้อมระบุสมมติฐานและคำถามที่ยังเปิดอยู่ |
+| `sa-doc-editor` | ต้องการแก้เอกสารที่มีอยู่ตาม change request | ไฟล์เป้าหมายและคำขอแก้ไข | แก้เฉพาะส่วนที่ขอ และสรุปการเปลี่ยนแปลง |
+
+สกิลทั้งสามเรียกใช้ด้วยตนเองเท่านั้น เพราะต้องอ่านไฟล์อ้างอิงส่วนตัวก่อนเริ่มงาน โดยใช้รูปแบบคำสั่ง:
+
+```text
+/sa-document-tools:<ชื่อสกิล> <ข้อมูลที่สกิลต้องใช้>
+```
+
+### วิเคราะห์เอกสาร
+
+ระบุพาธของเอกสารอย่างน้อยหนึ่งไฟล์:
 
 ```text
 /sa-document-tools:sa-doc-analyzer path/to/requirements.md
-/sa-document-tools:sa-doc-drafter requirements Draft from examples/briefs/workshop-booking-brief.md
+```
+
+สกิลจะอ่านเอกสารที่ระบุและรายงานจุดที่พบ โดยไม่แก้ไขไฟล์ต้นฉบับ หากมีเอกสารที่เกี่ยวข้องหลายไฟล์ สามารถระบุเพิ่มได้
+
+### ร่างเอกสาร
+
+เลือกประเภทเอกสารและระบุ brief ตัวเลือกประเภท ได้แก่ `requirements`, `api-spec`, `adr` และ `test-plan`:
+
+```text
+/sa-document-tools:sa-doc-drafter requirements Draft from path/to/brief.md
+```
+
+หากไม่ระบุปลายทาง สกิลจะบันทึกไฟล์ใหม่ไว้ที่ `docs/drafts/<topic>.md` หากต้องการกำหนดปลายทางเอง ให้ระบุพาธต่อท้าย:
+
+```text
+/sa-document-tools:sa-doc-drafter requirements Draft from path/to/brief.md docs/drafts/new-requirements.md
+```
+
+สกิลจะไม่เขียนทับไฟล์ที่มีอยู่ และจะตรวจว่าหัวข้อหลักตาม template ครบหรือไม่ การตรวจนี้ไม่ยืนยันความถูกต้องของเนื้อหา
+
+### แก้ไขเอกสาร
+
+ระบุพาธของเอกสารเป้าหมายและสิ่งที่ต้องการแก้:
+
+```text
 /sa-document-tools:sa-doc-editor path/to/requirements.md Clarify the acceptance criteria
 ```
 
-Analyzer requires at least one existing document. Drafter requires a brief and creates `docs/drafts/<topic>.md` unless an output path is supplied. It will not overwrite an existing draft. Editor requires both a target document and change instructions.
+สกิลจะแก้ไฟล์เป้าหมายโดยรักษาเนื้อหาส่วนที่ไม่เกี่ยวข้องไว้ หากต้องการทดลองโดยไม่แตะไฟล์ต้นฉบับ ให้ทำสำเนาเอกสารก่อนแล้วส่งพาธของสำเนาให้สกิล
 
-## Demo walkthroughs
+## ทดลองจากตัวอย่างใน repo
 
-### Analyze
+ตัวอย่างทั้งหมดเป็นข้อมูลสมมติ ไม่มีเนื้อหาจาก ClaudeDocs
 
-Run the analyzer on the sample requirements document:
+### ทดลองวิเคราะห์
 
 ```text
 /sa-document-tools:sa-doc-analyzer examples/outputs/workshop-booking-requirements.md
 ```
 
-The expected style and findings are shown in `examples/outputs/workshop-booking-analysis.md`.
+ดูตัวอย่างรูปแบบผลลัพธ์ที่ [ตัวอย่างผลวิเคราะห์](examples/outputs/workshop-booking-analysis.md)
 
-### Edit
-
-Make a working copy of `examples/outputs/workshop-booking-requirements.md` at `docs/drafts/workshop-booking-to-edit.md`, then invoke:
-
-```text
-/sa-document-tools:sa-doc-editor docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
-```
-
-The expected change summary is in `examples/outputs/workshop-booking-edit-summary.md`. The example asks for a positive whole-number seat count and rejects zero, negative, or fractional values; unrelated content should remain unchanged.
-
-### Draft
-
-Use the sample brief to create a new requirements document:
+### ทดลองร่าง
 
 ```text
 /sa-document-tools:sa-doc-drafter requirements Draft from examples/briefs/workshop-booking-brief.md docs/drafts/workshop-booking-draft.md
 ```
 
-The sample result is `examples/outputs/workshop-booking-requirements.md`.
+อ่าน brief ได้ที่ [ตัวอย่าง brief](examples/briefs/workshop-booking-brief.md) และดูเอกสารตัวอย่างที่ [ตัวอย่าง Requirements](examples/outputs/workshop-booking-requirements.md)
 
-## Included document types
+### ทดลองแก้ไข
 
-Templates are in `templates/`:
+ก่อนเริ่ม ให้ทำสำเนา `examples/outputs/workshop-booking-requirements.md` ไปที่ `docs/drafts/workshop-booking-to-edit.md` จากนั้นเรียกสกิล:
 
-- `requirements.md`
-- `api-spec.md`
-- `adr.md`
-- `test-plan.md`
+```text
+/sa-document-tools:sa-doc-editor docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
+```
 
-The drafter uses `scripts/validate_sa_markdown.py` to check that required headings are present. This is a structural check; it does not verify content, factual accuracy, or requirement quality.
+คำขอตัวอย่างคือ [change request](examples/edits/workshop-booking-change-request.md) ส่วน [ตัวอย่างสรุปการแก้ไข](examples/outputs/workshop-booking-edit-summary.md) แสดงรูปแบบการรายงานผล
 
-The examples under `examples/` are fictional and contain no ClaudeDocs reference content.
+## ประเภทเอกสารและข้อจำกัด
+
+Template ที่มีให้ใน `templates/`:
+
+- `requirements.md` — เอกสารข้อกำหนด
+- `api-spec.md` — ข้อกำหนด API
+- `adr.md` — บันทึกการตัดสินใจด้านสถาปัตยกรรม
+- `test-plan.md` — แผนการทดสอบ
+
+Prototype นี้รับเอกสาร Markdown และข้อความ UTF-8 เป็นหลัก และสร้างผลลัพธ์เป็น Markdown ยังไม่รองรับการแปลงหรือแก้ไข DOCX, PDF, spreadsheet หรือ slide deck โดยตรง
+
+ตัวตรวจใน `scripts/validate_sa_markdown.py` ตรวจเฉพาะหัวข้อที่จำเป็นตาม template ไม่ได้ตรวจข้อเท็จจริง คุณภาพของข้อกำหนด หรือความถูกต้องเชิงความหมาย
+
+## แก้ปัญหาเบื้องต้น
+
+- **สกิลแจ้งว่าอ่าน ClaudeDocs ไม่ได้:** ตรวจว่าตั้งตัวแปรทั้งสองใน terminal เดียวกับที่ใช้เปิด Claude Code และ `SA_CLAUDE_DOCS_PATH` ชี้ไปยังไฟล์ข้อความที่อ่านได้ ไม่ใช่โฟลเดอร์
+- **เรียกสกิลไม่พบ:** ตรวจว่าเปิด Claude Code จากโฟลเดอร์ `sa-skills` ด้วย `claude --plugin-dir .` แล้วใช้ชื่อคำสั่งที่ขึ้นต้นด้วย `/sa-document-tools:`
+- **ตัวตรวจหัวข้อแจ้งว่าขาดหัวข้อ:** เพิ่มหัวข้อที่แจ้งในเอกสาร แล้วเรียกตรวจอีกครั้ง การตรวจนี้ยืนยันเฉพาะโครงสร้าง Markdown
