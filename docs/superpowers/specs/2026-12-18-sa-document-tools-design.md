@@ -62,6 +62,7 @@ Create a small Claude Code plugin that gives Systems Analysts repeatable workflo
 - Require `SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1` before reading the private reference. If it is unset, do not read the file and explain that loaded content enters the model context.
 - The plugin and helper must not write the private reference or its path into the repository, sample documents, or helper-created files. Use only task-relevant content and avoid copying protected text into generated documents unless the user explicitly requests it. A read is still included in Claude Code's session context and local transcript.
 - The private-reference helper performs no network calls and writes no private content to disk. Claude Code still sends the loaded context to the configured model provider and stores session data according to that provider and account's settings.
+- Reject UNC paths, remote Windows drives, and symbolic links or reparse points in any path component. Portable code cannot reliably identify every network-mounted filesystem on POSIX; configure a local file path there.
 
 ## Private-context handling
 

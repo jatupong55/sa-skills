@@ -14,7 +14,7 @@
 
 - A per-machine `SA_CLAUDE_DOCS_PATH` identifies one private text file; never put the actual private path or contents in tracked files.
 - Require `SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1` before reading private context; otherwise stop before access.
-- Private-context loading makes no network calls and writes no source content to disk; Claude Code still sends loaded context to its configured model provider and stores session context according to its own policies.
+- The helper makes no network API calls, rejects UNC and remote Windows drives, and writes no source content to disk; portable code cannot reliably identify every network-mounted POSIX path. Claude Code still sends loaded context to its configured model provider and stores session context according to its own policies.
 - Analyze and edit require a source document; draft requires a brief and writes to `docs/drafts/<topic>.md` unless the user supplies another output path.
 - Markdown and plain text are the supported prototype input formats; Markdown is the output format.
 - The validator checks required headings only and never changes a document.
@@ -25,7 +25,7 @@
 Review these conditions by reading the implementation and diff; no automated tests are added or run:
 
 - Missing consent or path: private files must not be read.
-- A configured directory or symbolic link: the helper must stop without reading it.
+- A configured directory, symbolic link/reparse point in any path component, UNC path, or remote Windows drive: the helper must stop without reading it.
 - Files too large or not valid UTF-8: the helper must stop instead of silently truncating or corrupting content.
 - Missing source document, brief, or requested edit: the relevant skill must ask for the missing input.
 
@@ -42,7 +42,7 @@ Review these conditions by reading the implementation and diff; no automated tes
 - Produces: a read-only CLI that prints one private Markdown/plain-text/extensionless text file to stdout only after both settings pass; exits nonzero with an actionable message otherwise.
 
 - [x] Add plugin metadata for `sa-document-tools`, version `0.1.0`, and a concise description.
-- [x] Implement the loader for one explicit text file, rejecting directories and symlinks, decoding UTF-8, enforcing a bounded input size, and making no file writes or network access.
+- [x] Implement the loader for one explicit text file, rejecting directories, symlink/reparse path components, UNC paths, and remote Windows drives; use a bounded, descriptor-based read with strict UTF-8 decoding and no network API or file writes.
 - [x] Review the code path to confirm consent is checked before opening any private file and diagnostics do not print the configured absolute path or file contents.
 
 ### Task 2: SA templates and Markdown heading validator
@@ -84,8 +84,11 @@ Review these conditions by reading the implementation and diff; no automated tes
 
 **Files:**
 - Create: `README.md`
-- Create: `examples/briefs/online-booking-requirements.md`
+- Create: `examples/briefs/workshop-booking-brief.md`
+- Create: `examples/edits/workshop-booking-change-request.md`
 - Create: `examples/outputs/workshop-booking-requirements.md`
+- Create: `examples/outputs/workshop-booking-analysis.md`
+- Create: `examples/outputs/workshop-booking-edit-summary.md`
 
 - [x] Document plugin loading, Python 3 setup, per-machine path configuration, and explicit consent configuration without including a real private path.
 - [x] Explain that loaded context is sent to the configured model provider and may appear in Claude Code session history; include the fail-closed behavior.
@@ -97,6 +100,6 @@ Review these conditions by reading the implementation and diff; no automated tes
 **Files:**
 - Review all files created in Tasks 1–4.
 
-- [ ] Review `git status` and the diff to ensure only the prototype and its design/plan documents are included and no machine-specific path or secret content appears.
+- [x] Review `git status` and the diff to ensure only the prototype and its design/plan documents are included and no machine-specific path or secret content appears.
 - [ ] Commit the prototype on the repository's current branch.
 - [ ] Push that branch to `origin` and record the resulting commit and remote branch.

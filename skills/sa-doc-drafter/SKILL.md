@@ -39,8 +39,8 @@ Before reading project documents or drafting, load the configured ClaudeDocs ref
    - `test-plan` → `test-plan.md`
 4. Draft in Markdown. Include source references where useful, mark assumptions, and leave unresolved decisions under **Open Questions**.
 5. Save to the user-provided output path. If none is provided, use `docs/drafts/<topic>.md`. Create the parent directory if needed. Never overwrite an existing file; ask for another path if the chosen destination already exists.
-6. Check the generated document's required headings using the bundled validator. In Windows PowerShell, invoke it with `py -3` and a path from `Join-Path $env:CLAUDE_PLUGIN_ROOT 'scripts/validate_sa_markdown.py'`; in Bash, use `python3 "$CLAUDE_PLUGIN_ROOT/scripts/validate_sa_markdown.py"`. Pass the selected document type and output file as separate arguments. If headings are missing, revise the draft and re-check; do not claim semantic correctness from this structural check.
+6. Check the generated document's required headings using the bundled validator. In Windows PowerShell, invoke it with `py -3` and a path from `Join-Path $env:CLAUDE_PLUGIN_ROOT 'scripts/validate_sa_markdown.py'`; in Bash, use `python3 "$CLAUDE_PLUGIN_ROOT/scripts/validate_sa_markdown.py"`. Pass the selected document type and output file as separate arguments. If headings are missing, revise only the file created during this invocation and re-check; do not claim semantic correctness from this structural check.
 
 ## Completion
 
-Tell the user the saved path, the chosen document type, and any assumptions or open questions that need review. Do not include the private reference text in the response.
+Tell the user the saved path, the chosen document type, and any assumptions or open questions that need review. State whether the structural check passed. If the validator could not run or required headings remain missing, report the failure and list the missing headings or execution error. Do not include the private reference text in the response.

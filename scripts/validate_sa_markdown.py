@@ -29,7 +29,6 @@ REQUIRED_HEADINGS = {
         "Open Questions",
     ],
     "adr": [
-        "Status",
         "Context",
         "Decision",
         "Options Considered",
@@ -48,6 +47,7 @@ REQUIRED_HEADINGS = {
 }
 
 HEADING_PATTERN = re.compile(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$")
+CODE_FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 NUMBER_PREFIX_PATTERN = re.compile(r"^\d+(?:\.\d+)*[.)]?\s+")
 SEPARATOR_PATTERN = re.compile(r"[^\w]+", re.UNICODE)
 
@@ -67,7 +67,29 @@ def read_headings(path: Path) -> set[str]:
         raise ValueError("The Markdown file must use UTF-8 encoding.") from error
 
     headings = set()
+    fence_character = None
+    fence_length = 0
     for line in text.splitlines():
+        if fence_character:
+            closing = re.match(r"^ {0,3}([`~]+)\s*$", line)
+            if (
+                closing
+                and set(closing.group(1)) == {fence_character}
+                and len(closing.group(1)) >= fence_length
+            ):
+                fence_character = None
+                fence_length = 0
+            continue
+
+        opening = CODE_FENCE_PATTERN.match(line)
+        if opening:
+            marker = opening.group(1)
+            info = opening.group(2)
+            if not (marker[0] == "`" and "`" in info):
+                fence_character = marker[0]
+                fence_length = len(marker)
+                continue
+
         match = HEADING_PATTERN.match(line)
         if match:
             headings.add(normalize_heading(match.group(1)))

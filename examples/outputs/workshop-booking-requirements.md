@@ -1,7 +1,7 @@
 # Requirements: Workshop Booking
 
 **Status:** Draft  
-**Owner:** Product and Engineering  
+**Owner:** To be confirmed  
 **Updated:** 2026-12-18
 
 ## Purpose
