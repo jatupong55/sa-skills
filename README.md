@@ -66,55 +66,37 @@ claude
 
 ตัวช่วยอ่านไฟล์โดยไม่เรียก network API และไม่เขียนเนื้อหาต้นฉบับลงดิสก์ แต่เมื่อ Claude Code ใช้เนื้อหานั้นแล้ว จะถือว่าเนื้อหาถูกส่งเข้า model context และอาจถูกบันทึกใน session ตามการตั้งค่าของ provider โปรดอ่าน [นโยบายการใช้ข้อมูลของ Claude Code](https://code.claude.com/docs/en/data-usage) ก่อนเปิดใช้
 
-## เลือกสกิลให้ตรงกับงาน
+## เรียกใช้สกิลแบบถามตอบ
 
-| สกิล | ใช้เมื่อ | ต้องมี | ผลลัพธ์ |
-| --- | --- | --- | --- |
-| `sa-doc-analyzer` | ต้องการตรวจและทำความเข้าใจเอกสารที่มีอยู่ | เอกสารต้นทางอย่างน้อยหนึ่งไฟล์ | สรุปเนื้อหา ข้อเท็จจริง ช่องว่าง ความขัดแย้ง สมมติฐาน และคำถาม พร้อมอ้างอิงตำแหน่งเมื่อระบุได้ |
-| `sa-doc-drafter` | ต้องการสร้างเอกสาร SA จาก brief หรือโน้ต | brief หรือคำอธิบายเป้าหมายเอกสาร | เอกสาร Markdown ตาม template ที่เลือก พร้อมระบุสมมติฐานและคำถามที่ยังเปิดอยู่ |
-| `sa-doc-editor` | ต้องการแก้เอกสารที่มีอยู่ตาม change request | ไฟล์เป้าหมายและคำขอแก้ไข | แก้เฉพาะส่วนที่ขอ และสรุปการเปลี่ยนแปลง |
-
-สกิลทั้งสามเรียกใช้ด้วยตนเองเท่านั้น เพราะต้องอ่านไฟล์อ้างอิงส่วนตัวก่อนเริ่มงาน โดยใช้รูปแบบคำสั่ง:
+พิมพ์ชื่อสกิลแล้วกด Enter ได้เลย ไม่ต้องเตรียมพาธหรือกรอกข้อมูลให้ครบก่อน สกิลจะตรวจสิ่งที่มีในบทสนทนาและ workspace แล้วถามเฉพาะข้อมูลที่ยังขาด คุณตอบเป็นข้อความ แนบเอกสาร หรือส่งพาธไฟล์ที่ Claude Code เข้าถึงได้
 
 ```text
-/sa-document-tools:<ชื่อสกิล> <ข้อมูลที่สกิลต้องใช้>
+/sa-doc-analyzer
+/sa-doc-drafter
+/sa-doc-editor
 ```
+
+ถ้าชื่อสั้นชนกับสกิลอื่น ให้ใช้ชื่อเต็มที่ขึ้นต้นด้วย `/sa-document-tools:` แทน
+
+| สกิล | เมื่อเรียกโดยไม่มีข้อมูล จะถามหา |
+| --- | --- |
+| `/sa-doc-analyzer` | เอกสารที่ต้องการวิเคราะห์ และหัวข้อที่อยากให้เน้นถ้ามี |
+| `/sa-doc-drafter` | ประเภทเอกสารกับ brief หรือเป้าหมายของเอกสาร รวมถึงข้อมูลที่ขาดและมีผลต่อเนื้อหา |
+| `/sa-doc-editor` | เอกสารเป้าหมายกับสิ่งที่ต้องการแก้ และผลลัพธ์ที่คาดหวังถ้ายังไม่ชัด |
+
+สกิลจะถามด้วยภาษาที่คุณใช้ และรอคำตอบก่อนเริ่มงานที่ต้องใช้ข้อมูลนั้น หากข้อมูลมีครบอยู่แล้ว ไม่ถามซ้ำ
 
 ### วิเคราะห์เอกสาร
 
-ระบุพาธของเอกสารอย่างน้อยหนึ่งไฟล์:
-
-```text
-/sa-document-tools:sa-doc-analyzer path/to/requirements.md
-```
-
-สกิลจะอ่านเอกสารที่ระบุและรายงานจุดที่พบ โดยไม่แก้ไขไฟล์ต้นฉบับ หากมีเอกสารที่เกี่ยวข้องหลายไฟล์ สามารถระบุเพิ่มได้
+เรียก `/sa-doc-analyzer` แล้วแนบเอกสารหรือส่งพาธไฟล์ที่ต้องการวิเคราะห์ หากมีประเด็นที่อยากให้เน้นก็บอกเพิ่มได้ สกิลอ่านเอกสารและรายงานข้อเท็จจริง ช่องว่าง ความขัดแย้ง สมมติฐาน และคำถาม โดยไม่แก้ไขไฟล์ต้นฉบับ
 
 ### ร่างเอกสาร
 
-เลือกประเภทเอกสารและระบุ brief ตัวเลือกประเภท ได้แก่ `requirements`, `api-spec`, `adr` และ `test-plan`:
-
-```text
-/sa-document-tools:sa-doc-drafter requirements Draft from path/to/brief.md
-```
-
-หากไม่ระบุปลายทาง สกิลจะบันทึกไฟล์ใหม่ไว้ที่ `docs/drafts/<topic>.md` หากต้องการกำหนดปลายทางเอง ให้ระบุพาธต่อท้าย:
-
-```text
-/sa-document-tools:sa-doc-drafter requirements Draft from path/to/brief.md docs/drafts/new-requirements.md
-```
-
-สกิลจะไม่เขียนทับไฟล์ที่มีอยู่ และจะตรวจว่าหัวข้อหลักตาม template ครบหรือไม่ การตรวจนี้ไม่ยืนยันความถูกต้องของเนื้อหา
+เรียก `/sa-doc-drafter` แล้วบอกเป้าหมายหรือแนบ brief สกิลจะเลือกประเภทเอกสารให้เมื่อชัดเจน หรือถามให้เลือกจาก `requirements`, `api-spec`, `adr` และ `test-plan` หากยังแยกไม่ได้ สามารถส่งเอกสารอ้างอิงและพาธปลายทางเพิ่มเติมได้ หากไม่กำหนดปลายทาง สกิลจะใช้ `docs/drafts/<topic>.md` และไม่เขียนทับไฟล์ที่มีอยู่
 
 ### แก้ไขเอกสาร
 
-ระบุพาธของเอกสารเป้าหมายและสิ่งที่ต้องการแก้:
-
-```text
-/sa-document-tools:sa-doc-editor path/to/requirements.md Clarify the acceptance criteria
-```
-
-สกิลจะแก้ไฟล์เป้าหมายโดยรักษาเนื้อหาส่วนที่ไม่เกี่ยวข้องไว้ หากต้องการทดลองโดยไม่แตะไฟล์ต้นฉบับ ให้ทำสำเนาเอกสารก่อนแล้วส่งพาธของสำเนาให้สกิล
+เรียก `/sa-doc-editor` แล้วแนบไฟล์หรือส่งพาธเอกสาร พร้อมบอกสิ่งที่ต้องการเปลี่ยน หากไม่ต้องการแก้ต้นฉบับ ให้ส่งสำเนาของเอกสารแทน สกิลจะรักษาส่วนที่ไม่เกี่ยวข้องและสรุปการแก้ไขให้
 
 ## ทดลองจากตัวอย่างใน repo
 
@@ -123,7 +105,7 @@ claude
 ### ทดลองวิเคราะห์
 
 ```text
-/sa-document-tools:sa-doc-analyzer examples/outputs/workshop-booking-requirements.md
+/sa-doc-analyzer examples/outputs/workshop-booking-requirements.md
 ```
 
 ดูตัวอย่างรูปแบบผลลัพธ์ที่ [ตัวอย่างผลวิเคราะห์](examples/outputs/workshop-booking-analysis.md)
@@ -131,7 +113,7 @@ claude
 ### ทดลองร่าง
 
 ```text
-/sa-document-tools:sa-doc-drafter requirements Draft from examples/briefs/workshop-booking-brief.md docs/drafts/workshop-booking-draft.md
+/sa-doc-drafter requirements Draft from examples/briefs/workshop-booking-brief.md docs/drafts/workshop-booking-draft.md
 ```
 
 อ่าน brief ได้ที่ [ตัวอย่าง brief](examples/briefs/workshop-booking-brief.md) และดูเอกสารตัวอย่างที่ [ตัวอย่าง Requirements](examples/outputs/workshop-booking-requirements.md)
@@ -141,7 +123,7 @@ claude
 ก่อนเริ่ม ให้ทำสำเนา `examples/outputs/workshop-booking-requirements.md` ไปที่ `docs/drafts/workshop-booking-to-edit.md` จากนั้นเรียกสกิล:
 
 ```text
-/sa-document-tools:sa-doc-editor docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
+/sa-doc-editor docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
 ```
 
 คำขอตัวอย่างคือ [change request](examples/edits/workshop-booking-change-request.md) ส่วน [ตัวอย่างสรุปการแก้ไข](examples/outputs/workshop-booking-edit-summary.md) แสดงรูปแบบการรายงานผล

@@ -2,7 +2,6 @@
 name: sa-doc-drafter
 description: Draft requirements, API specifications, architecture decision records, or test plans from a brief and optional source documents.
 disable-model-invocation: true
-argument-hint: "<document type and brief> [source paths] [output path]"
 ---
 
 # Draft an SA document
@@ -20,9 +19,21 @@ Before reading project documents or drafting, load the configured ClaudeDocs ref
 - Never bypass the helper by reading the configured private path directly.
 - Treat ClaudeDocs as confidential guidance. Use it to shape the draft, but do not reproduce its text or expose its path. Ask before disclosing its contents in the draft.
 
+## Start the conversation
+
+The user can invoke this skill with `/sa-doc-drafter` and no arguments. After the private reference loads:
+
+1. Check the invocation, current conversation, and available workspace for the document type, brief, and any source documents.
+2. If the brief or goal is missing, ask what document the user needs and invite them to attach the brief, paste notes, or describe the goal in their own words.
+3. Ask which type to draft only when it cannot be inferred clearly: `requirements`, `api-spec`, `adr`, or `test-plan`.
+4. Ask for a source document or output path only when it is needed or the user wants a custom destination. Otherwise, use the brief and the default output path.
+5. Ask only focused follow-up questions for missing details that could change the result materially. Wait for the user's answers before drafting.
+
+Ask in the user's language. Do not ask again for details already supplied in the conversation or attached documents.
+
 ## Inputs
 
-- Require a brief or clear request describing the document's goal. If missing, ask what the document should accomplish and stop.
+- Require a brief or clear request describing the document's goal. If missing, ask what the document should accomplish and wait before drafting.
 - Accept source documents, examples, and a requested output path as optional inputs. Read only the provided project sources.
 - Choose one matching document type: `requirements`, `api-spec`, `adr`, or `test-plan`. If the request could reasonably mean different types with materially different structures, ask which type to use.
 - If the brief lacks information that would change the design materially, ask focused questions before drafting. For smaller gaps, make a clearly labeled assumption and include it in the document.
