@@ -1,0 +1,11 @@
+{
+  "name": "sa-document-tools",
+  "displayName": "SA Document Tools",
+  "version": "0.1.0",
+  "description": "Analyze, draft, and edit software analysis documents with guarded private references.",
+  "keywords": [
+    "systems-analysis",
+    "requirements",
+    "documentation"
+  ]
+}
