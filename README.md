@@ -9,37 +9,45 @@ SA Document Tools เป็นปลั๊กอินต้นแบบสำ�
 ### สิ่งที่ต้องมี
 
 - ติดตั้ง Claude Code แล้ว
-- Python 3.9 ขึ้นไป
+- Python 3.9 ขึ้นไป (ใช้ตอนสกิลอ่าน ClaudeDocs; ไม่ต้องใช้เพื่อติดตั้งปลั๊กอิน)
 - ไฟล์ ClaudeDocs ที่ต้องการให้สกิลใช้เป็นแนวทาง
 - Provider และบัญชีที่ได้รับอนุญาตให้ประมวลผลข้อมูลในไฟล์นั้น
 
-### ดาวน์โหลดและเปิดปลั๊กอิน
+### ติดตั้งปลั๊กอินด้วยคำสั่งเดียว
 
-เปิด PowerShell หรือ Bash แล้วรันคำสั่งจากโฟลเดอร์ที่ต้องการเก็บ repo:
+ใน Claude Code ให้พิมพ์:
+
+```text
+/plugin install jatupong55/sa-skills
+```
+
+ปลั๊กอินจะติดตั้งให้บัญชีผู้ใช้บนเครื่องนี้และใช้ได้ในทุกโปรเจกต์ Claude Code วิธีนี้ไม่ต้อง clone repo หรือกำหนด `--plugin-dir` ต้องใช้ Claude Code รุ่น 2.1.337 ขึ้นไป
+
+### ตั้งค่า ClaudeDocs ก่อนใช้ครั้งแรกบนเครื่อง
+
+ClaudeDocs อยู่คนละตำแหน่งได้ในแต่ละเครื่อง จึงต้องตั้งค่าพาธและ opt-in แยกกันบนแต่ละเครื่อง ตั้งค่าจาก terminal แล้วเปิด Claude Code **ก่อนเรียกใช้สกิล**:
 
 **Windows PowerShell**
 
 ```powershell
-git clone --branch sa-document-tools-prototype https://github.com/jatupong55/sa-skills.git
-Set-Location sa-skills
 $env:SA_CLAUDE_DOCS_PATH = 'C:\path\on\this\machine\ClaudeDocs.md'
 $env:SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT = '1'
 py -3 --version
-claude --plugin-dir .
+claude
 ```
 
 **macOS, Linux หรือ Bash**
 
 ```bash
-git clone --branch sa-document-tools-prototype https://github.com/jatupong55/sa-skills.git
-cd sa-skills
 export SA_CLAUDE_DOCS_PATH='/path/on/this/machine/ClaudeDocs.md'
 export SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT=1
 python3 --version
-claude --plugin-dir .
+claude
 ```
 
-เปลี่ยนค่าพาธตัวอย่างให้ตรงกับตำแหน่งไฟล์บนเครื่องของคุณ พาธและไฟล์จริงเป็นข้อมูลลับ จึงไม่ควรใส่ไว้ใน repo หรือส่งให้ผู้อื่น
+หากติดตั้งปลั๊กอินไปแล้ว ให้เปิด Claude Code ใหม่จาก terminal นี้เพื่อให้สกิลเห็นค่าที่ตั้งไว้ ไม่ต้องติดตั้งปลั๊กอินซ้ำ
+
+เปลี่ยนค่าพาธตัวอย่างให้ตรงกับตำแหน่งไฟล์บนเครื่องของคุณ ตำแหน่งอาจต่างกันในแต่ละเครื่อง พาธและไฟล์จริงเป็นข้อมูลลับ จึงไม่ควรใส่ไว้ใน repo หรือส่งให้ผู้อื่น
 
 ค่าตัวแปรข้างต้นมีผลกับ terminal session ที่ตั้งค่าไว้ หากเปิด terminal ใหม่ ให้ตั้งค่าอีกครั้ง
 
@@ -154,5 +162,5 @@ Prototype นี้รับเอกสาร Markdown และข้อคว
 ## แก้ปัญหาเบื้องต้น
 
 - **สกิลแจ้งว่าอ่าน ClaudeDocs ไม่ได้:** ตรวจว่าตั้งตัวแปรทั้งสองใน terminal เดียวกับที่ใช้เปิด Claude Code และ `SA_CLAUDE_DOCS_PATH` ชี้ไปยังไฟล์ข้อความที่อ่านได้ ไม่ใช่โฟลเดอร์
-- **เรียกสกิลไม่พบ:** ตรวจว่าเปิด Claude Code จากโฟลเดอร์ `sa-skills` ด้วย `claude --plugin-dir .` แล้วใช้ชื่อคำสั่งที่ขึ้นต้นด้วย `/sa-document-tools:`
+- **เรียกสกิลไม่พบ:** ตรวจว่า plugin แสดงใน `/plugin` หรือไม่ จากนั้นลอง `/reload-plugins` และเรียกชื่อที่ขึ้นต้นด้วย `/sa-document-tools:` อีกครั้ง
 - **ตัวตรวจหัวข้อแจ้งว่าขาดหัวข้อ:** เพิ่มหัวข้อที่แจ้งในเอกสาร แล้วเรียกตรวจอีกครั้ง การตรวจนี้ยืนยันเฉพาะโครงสร้าง Markdown
