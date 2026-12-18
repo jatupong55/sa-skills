@@ -1,6 +1,6 @@
 # คู่มือ SA Document Tools
 
-SA Document Tools เป็นปลั๊กอินต้นแบบสำหรับ **Claude Code** ช่วย SA วิเคราะห์ ร่าง และแก้ไขเอกสารซอฟต์แวร์ มี 3 สกิลให้เลือกตามงาน คู่มือนี้อธิบายวิธีติดตั้ง ตั้งค่าไฟล์ ClaudeDocs และเรียกใช้แต่ละสกิล
+SA Document Tools เป็นปลั๊กอินสำหรับ **Claude Code** ช่วย SA ทำงานกับ requirements, บันทึกการประชุม, change requests, test scenarios และ process maps มี 8 สกิลให้เลือกตามงาน คู่มือนี้อธิบายวิธีติดตั้ง ตั้งค่าไฟล์ ClaudeDocs และเรียกใช้แต่ละสกิล
 
 > **อ่านก่อนตั้งค่าไฟล์ลับ:** เมื่อสกิลอ่าน ClaudeDocs แล้ว เนื้อหาจะถูกใส่ใน context ของ Claude Code และส่งไปยัง model provider ที่กำหนดไว้ รวมถึงอาจอยู่ใน session transcript หากนโยบายของคุณห้ามส่งข้อมูลออกจากเครื่อง อย่าตั้งค่าเปิดให้อ่านไฟล์นี้
 
@@ -74,6 +74,11 @@ claude
 /sa-doc:analyze
 /sa-doc:draft
 /sa-doc:edit
+/sa-doc:elicitation
+/sa-doc:review
+/sa-doc:impact
+/sa-doc:test-design
+/sa-doc:process-map
 ```
 
 | สกิล | เมื่อเรียกโดยไม่มีข้อมูล จะถามหา |
@@ -81,6 +86,11 @@ claude
 | `/sa-doc:analyze` | เอกสารที่ต้องการวิเคราะห์ และหัวข้อที่อยากให้เน้นถ้ามี |
 | `/sa-doc:draft` | ประเภทเอกสารกับ brief หรือเป้าหมายของเอกสาร รวมถึงข้อมูลที่ขาดและมีผลต่อเนื้อหา |
 | `/sa-doc:edit` | เอกสารเป้าหมายกับสิ่งที่ต้องการแก้ และผลลัพธ์ที่คาดหวังถ้ายังไม่ชัด |
+| `/sa-doc:elicitation` | บันทึกประชุม บทสัมภาษณ์ หรือเอกสารค้นหาความต้องการ |
+| `/sa-doc:review` | Requirements, user stories หรือ acceptance criteria ที่ต้องการตรวจ |
+| `/sa-doc:impact` | Change request และเอกสารปัจจุบันที่เกี่ยวข้อง |
+| `/sa-doc:test-design` | Requirements หรือ acceptance criteria ที่ต้องการแปลงเป็น test scenarios |
+| `/sa-doc:process-map` | ขั้นตอนงานหรือเอกสารที่อธิบาย process และต้องการ map |
 
 สกิลจะถามด้วยภาษาที่คุณใช้ และรอคำตอบก่อนเริ่มงานที่ต้องใช้ข้อมูลนั้น หากข้อมูลมีครบอยู่แล้ว ไม่ถามซ้ำ
 
@@ -95,6 +105,26 @@ claude
 ### แก้ไขเอกสาร
 
 เรียก `/sa-doc:edit` แล้วแนบไฟล์หรือส่งพาธเอกสาร พร้อมบอกสิ่งที่ต้องการเปลี่ยน หากไม่ต้องการแก้ต้นฉบับ ให้ส่งสำเนาของเอกสารแทน สกิลจะรักษาส่วนที่ไม่เกี่ยวข้องและสรุปการแก้ไขให้
+
+### แปลงบันทึกประชุมเป็น requirement candidates
+
+เรียก `/sa-doc:elicitation` แล้วแนบบันทึกประชุม บทสัมภาษณ์ หรือ brief สกิลจะแยกข้อเท็จจริง requirement candidates, business rules, decisions, actions และ open questions โดยทำเครื่องหมายรายการที่ยังเป็น draft ให้ชัด ผลลัพธ์จะบันทึกใน `docs/drafts/<topic>-elicitation.md` และจะไม่เขียนทับไฟล์เดิม
+
+### ตรวจคุณภาพ requirements
+
+เรียก `/sa-doc:review` แล้วแนบ requirements หรือ user stories สกิลจะชี้ปัญหาพร้อมระดับความสำคัญ ตำแหน่งในเอกสาร ผลกระทบ และคำถามที่ควรถามต่อ การตรวจจะแสดงในบทสนทนาและไม่แก้เอกสารต้นฉบับ
+
+### วิเคราะห์ผลกระทบจาก change request
+
+เรียก `/sa-doc:impact` แล้วส่ง change request พร้อมเอกสาร requirements, API หรือ test ที่เกี่ยวข้อง สกิลจะทำตารางรายการที่ได้รับผลกระทบ แยกผลกระทบโดยตรงกับจุดที่ยังต้องยืนยัน การวิเคราะห์จะแสดงในบทสนทนาและไม่แก้ไฟล์
+
+### สร้าง test scenarios
+
+เรียก `/sa-doc:test-design` แล้วแนบ requirements หรือ acceptance criteria สกิลจะร่าง scenarios ที่โยงกลับไปยังแหล่งที่มา และระบุกรณีที่ยังรอคำตอบ ผลลัพธ์จะบันทึกใน `docs/drafts/<topic>-test-scenarios.md` สกิลนี้ออกแบบ test cases แต่ไม่รันทดสอบ
+
+### ทำ process map
+
+เรียก `/sa-doc:process-map` แล้วบรรยายขั้นตอนหรือแนบเอกสาร process ระบุได้ว่าต้องการ As-Is, To-Be หรือเปรียบเทียบทั้งคู่ สกิลจะสร้าง Mermaid flowchart ใน `docs/drafts/<topic>-process-map.md` และแสดงจุดที่ยังไม่ทราบเป็นคำถาม ไม่สร้าง branch ขึ้นเอง
 
 ## ทดลองจากตัวอย่างใน repo
 

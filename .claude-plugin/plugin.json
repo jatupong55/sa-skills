@@ -2,10 +2,13 @@
   "name": "sa-doc",
   "displayName": "SA Document Tools",
   "version": "0.1.0",
-  "description": "Analyze, draft, and edit software analysis documents with guarded private references.",
+  "description": "Support SA requirements, elicitation, reviews, change impact, test design, process maps, and documents with guarded private references.",
   "keywords": [
     "systems-analysis",
     "requirements",
-    "documentation"
+    "documentation",
+    "elicitation",
+    "process-mapping",
+    "test-design"
   ]
 }
