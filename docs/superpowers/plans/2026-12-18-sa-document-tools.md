@@ -101,5 +101,5 @@ Review these conditions by reading the implementation and diff; no automated tes
 - Review all files created in Tasks 1–4.
 
 - [x] Review `git status` and the diff to ensure only the prototype and its design/plan documents are included and no machine-specific path or secret content appears.
-- [ ] Commit the prototype on the repository's current branch.
-- [ ] Push that branch to `origin` and record the resulting commit and remote branch.
+- [x] Commit the prototype on the repository's current branch.
+- [x] Push that branch to `origin` and record the resulting commit and remote branch.
