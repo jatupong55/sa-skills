@@ -6,7 +6,7 @@ Create a small Claude Code plugin that gives Systems Analysts repeatable workflo
 
 ## Goals
 
-- Package three skills in one plugin: `sa-doc-analyzer`, `sa-doc-drafter`, and `sa-doc-editor`.
+- Package three skills in plugin `sa-doc`: `analyze`, `draft`, and `edit`, yielding short commands `/sa-doc:analyze`, `/sa-doc:draft`, and `/sa-doc:edit`.
 - Make required inputs explicit. Analyze and edit require an existing document path. Draft requires a brief; source documents and templates are optional.
 - Ground analysis and edits in the supplied source. Cite section headings or quote short excerpts when identifying facts, gaps, or conflicts.
 - Use common SA outputs for examples: requirements, API specifications, architecture decision records, and test plans.
@@ -32,22 +32,22 @@ Create a small Claude Code plugin that gives Systems Analysts repeatable workflo
 
 ## Prototype behavior
 
-### `sa-doc-analyzer`
+### `analyze`
 
-- Requires one or more source document paths. If none are supplied, ask for them before analyzing.
+- Can be invoked without arguments. Requires one or more source documents; if none are available, ask the analyst to attach a document or provide an accessible path, then wait.
 - Return a concise purpose and audience summary, document outline, key facts with source locations, missing or conflicting information, and questions for the analyst.
 - Distinguish source-backed facts from interpretation and assumptions.
 
-### `sa-doc-drafter`
+### `draft`
 
-- Requires a brief or a clear request. Existing documents, templates, and project context are optional inputs.
+- Can be invoked without arguments. Requires a brief or a clear request; if missing, ask what document is needed and accept a brief, notes, or answers in chat.
 - Ask about missing information when it would materially change the document; otherwise label assumptions.
 - Draft in Markdown using the selected document type's template. Run the section validator when that type has a template, and report any missing required sections.
 - Write the draft to `docs/drafts/<topic>.md` by default; honor an output path supplied by the user.
 
-### `sa-doc-editor`
+### `edit`
 
-- Requires an existing document path and a requested change. If either is missing, ask for it.
+- Can be invoked without arguments. Requires an existing document and a requested change; ask for whatever is missing, then wait before editing.
 - Preserve unrelated content and the document's established terminology and structure.
 - Apply the requested edits to the file, then summarize the changes and flag any remaining ambiguity. Do not invent facts to make the document appear complete.
 
@@ -70,7 +70,7 @@ The user described the ClaudeDocs source as highly confidential. The plugin will
 
 ## Success criteria
 
-- A Claude Code user can load the local plugin and invoke all three skills.
+- A Claude Code user can install the plugin and invoke `/sa-doc:analyze`, `/sa-doc:draft`, or `/sa-doc:edit` without arguments.
 - Analyze and edit ask for a source document when none is provided; draft can begin from a brief without an existing document.
 - The sample workflows produce outputs that use the relevant template, make assumptions visible, and distinguish source facts from analysis.
 - The validator reports missing required Markdown headings without changing the document.
@@ -78,7 +78,7 @@ The user described the ClaudeDocs source as highly confidential. The plugin will
 
 ## Left to the builder
 
-- Exact skill folder names and final plugin metadata, following Claude Code conventions.
+- Final template and sample content details, following Claude Code conventions.
 - The first version of each template and a small set of representative example documents.
 - Script interface and heading matching details, provided they remain dependency-free and do not alter files.
 - README instructions for local installation and running the demo.

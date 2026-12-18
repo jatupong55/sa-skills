@@ -1,5 +1,5 @@
 ---
-name: sa-doc-editor
+name: edit
 description: Edit an existing software analysis document while preserving its structure, terminology, and unrelated content.
 disable-model-invocation: true
 ---
@@ -21,7 +21,7 @@ Before reading project documents or editing, load the configured ClaudeDocs refe
 
 ## Start the conversation
 
-The user can invoke this skill with `/sa-doc-editor` and no arguments. After the private reference loads:
+The user can invoke this skill with `/sa-doc:edit` and no arguments. After the private reference loads:
 
 1. Check the invocation, current conversation, and available workspace for the target document and requested change.
 2. If the target document is missing, ask the user to attach it or provide a path Claude Code can access.

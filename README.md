@@ -71,32 +71,30 @@ claude
 พิมพ์ชื่อสกิลแล้วกด Enter ได้เลย ไม่ต้องเตรียมพาธหรือกรอกข้อมูลให้ครบก่อน สกิลจะตรวจสิ่งที่มีในบทสนทนาและ workspace แล้วถามเฉพาะข้อมูลที่ยังขาด คุณตอบเป็นข้อความ แนบเอกสาร หรือส่งพาธไฟล์ที่ Claude Code เข้าถึงได้
 
 ```text
-/sa-doc-analyzer
-/sa-doc-drafter
-/sa-doc-editor
+/sa-doc:analyze
+/sa-doc:draft
+/sa-doc:edit
 ```
-
-ถ้าชื่อสั้นชนกับสกิลอื่น ให้ใช้ชื่อเต็มที่ขึ้นต้นด้วย `/sa-document-tools:` แทน
 
 | สกิล | เมื่อเรียกโดยไม่มีข้อมูล จะถามหา |
 | --- | --- |
-| `/sa-doc-analyzer` | เอกสารที่ต้องการวิเคราะห์ และหัวข้อที่อยากให้เน้นถ้ามี |
-| `/sa-doc-drafter` | ประเภทเอกสารกับ brief หรือเป้าหมายของเอกสาร รวมถึงข้อมูลที่ขาดและมีผลต่อเนื้อหา |
-| `/sa-doc-editor` | เอกสารเป้าหมายกับสิ่งที่ต้องการแก้ และผลลัพธ์ที่คาดหวังถ้ายังไม่ชัด |
+| `/sa-doc:analyze` | เอกสารที่ต้องการวิเคราะห์ และหัวข้อที่อยากให้เน้นถ้ามี |
+| `/sa-doc:draft` | ประเภทเอกสารกับ brief หรือเป้าหมายของเอกสาร รวมถึงข้อมูลที่ขาดและมีผลต่อเนื้อหา |
+| `/sa-doc:edit` | เอกสารเป้าหมายกับสิ่งที่ต้องการแก้ และผลลัพธ์ที่คาดหวังถ้ายังไม่ชัด |
 
 สกิลจะถามด้วยภาษาที่คุณใช้ และรอคำตอบก่อนเริ่มงานที่ต้องใช้ข้อมูลนั้น หากข้อมูลมีครบอยู่แล้ว ไม่ถามซ้ำ
 
 ### วิเคราะห์เอกสาร
 
-เรียก `/sa-doc-analyzer` แล้วแนบเอกสารหรือส่งพาธไฟล์ที่ต้องการวิเคราะห์ หากมีประเด็นที่อยากให้เน้นก็บอกเพิ่มได้ สกิลอ่านเอกสารและรายงานข้อเท็จจริง ช่องว่าง ความขัดแย้ง สมมติฐาน และคำถาม โดยไม่แก้ไขไฟล์ต้นฉบับ
+เรียก `/sa-doc:analyze` แล้วแนบเอกสารหรือส่งพาธไฟล์ที่ต้องการวิเคราะห์ หากมีประเด็นที่อยากให้เน้นก็บอกเพิ่มได้ สกิลอ่านเอกสารและรายงานข้อเท็จจริง ช่องว่าง ความขัดแย้ง สมมติฐาน และคำถาม โดยไม่แก้ไขไฟล์ต้นฉบับ
 
 ### ร่างเอกสาร
 
-เรียก `/sa-doc-drafter` แล้วบอกเป้าหมายหรือแนบ brief สกิลจะเลือกประเภทเอกสารให้เมื่อชัดเจน หรือถามให้เลือกจาก `requirements`, `api-spec`, `adr` และ `test-plan` หากยังแยกไม่ได้ สามารถส่งเอกสารอ้างอิงและพาธปลายทางเพิ่มเติมได้ หากไม่กำหนดปลายทาง สกิลจะใช้ `docs/drafts/<topic>.md` และไม่เขียนทับไฟล์ที่มีอยู่
+เรียก `/sa-doc:draft` แล้วบอกเป้าหมายหรือแนบ brief สกิลจะเลือกประเภทเอกสารให้เมื่อชัดเจน หรือถามให้เลือกจาก `requirements`, `api-spec`, `adr` และ `test-plan` หากยังแยกไม่ได้ สามารถส่งเอกสารอ้างอิงและพาธปลายทางเพิ่มเติมได้ หากไม่กำหนดปลายทาง สกิลจะใช้ `docs/drafts/<topic>.md` และไม่เขียนทับไฟล์ที่มีอยู่
 
 ### แก้ไขเอกสาร
 
-เรียก `/sa-doc-editor` แล้วแนบไฟล์หรือส่งพาธเอกสาร พร้อมบอกสิ่งที่ต้องการเปลี่ยน หากไม่ต้องการแก้ต้นฉบับ ให้ส่งสำเนาของเอกสารแทน สกิลจะรักษาส่วนที่ไม่เกี่ยวข้องและสรุปการแก้ไขให้
+เรียก `/sa-doc:edit` แล้วแนบไฟล์หรือส่งพาธเอกสาร พร้อมบอกสิ่งที่ต้องการเปลี่ยน หากไม่ต้องการแก้ต้นฉบับ ให้ส่งสำเนาของเอกสารแทน สกิลจะรักษาส่วนที่ไม่เกี่ยวข้องและสรุปการแก้ไขให้
 
 ## ทดลองจากตัวอย่างใน repo
 
@@ -105,7 +103,7 @@ claude
 ### ทดลองวิเคราะห์
 
 ```text
-/sa-doc-analyzer examples/outputs/workshop-booking-requirements.md
+/sa-doc:analyze examples/outputs/workshop-booking-requirements.md
 ```
 
 ดูตัวอย่างรูปแบบผลลัพธ์ที่ [ตัวอย่างผลวิเคราะห์](examples/outputs/workshop-booking-analysis.md)
@@ -113,7 +111,7 @@ claude
 ### ทดลองร่าง
 
 ```text
-/sa-doc-drafter requirements Draft from examples/briefs/workshop-booking-brief.md docs/drafts/workshop-booking-draft.md
+/sa-doc:draft requirements Draft from examples/briefs/workshop-booking-brief.md docs/drafts/workshop-booking-draft.md
 ```
 
 อ่าน brief ได้ที่ [ตัวอย่าง brief](examples/briefs/workshop-booking-brief.md) และดูเอกสารตัวอย่างที่ [ตัวอย่าง Requirements](examples/outputs/workshop-booking-requirements.md)
@@ -123,7 +121,7 @@ claude
 ก่อนเริ่ม ให้ทำสำเนา `examples/outputs/workshop-booking-requirements.md` ไปที่ `docs/drafts/workshop-booking-to-edit.md` จากนั้นเรียกสกิล:
 
 ```text
-/sa-doc-editor docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
+/sa-doc:edit docs/drafts/workshop-booking-to-edit.md Apply the change request in examples/edits/workshop-booking-change-request.md
 ```
 
 คำขอตัวอย่างคือ [change request](examples/edits/workshop-booking-change-request.md) ส่วน [ตัวอย่างสรุปการแก้ไข](examples/outputs/workshop-booking-edit-summary.md) แสดงรูปแบบการรายงานผล
@@ -144,5 +142,5 @@ Prototype นี้รับเอกสาร Markdown และข้อคว
 ## แก้ปัญหาเบื้องต้น
 
 - **สกิลแจ้งว่าอ่าน ClaudeDocs ไม่ได้:** ตรวจว่าตั้งตัวแปรทั้งสองใน terminal เดียวกับที่ใช้เปิด Claude Code และ `SA_CLAUDE_DOCS_PATH` ชี้ไปยังไฟล์ข้อความที่อ่านได้ ไม่ใช่โฟลเดอร์
-- **เรียกสกิลไม่พบ:** ตรวจว่า plugin แสดงใน `/plugin` หรือไม่ จากนั้นลอง `/reload-plugins` และเรียกชื่อที่ขึ้นต้นด้วย `/sa-document-tools:` อีกครั้ง
+- **เรียกสกิลไม่พบ:** ตรวจว่า plugin แสดงใน `/plugin` หรือไม่ จากนั้นลอง `/reload-plugins` และเรียกสกิลด้วย prefix `/sa-doc:` อีกครั้ง
 - **ตัวตรวจหัวข้อแจ้งว่าขาดหัวข้อ:** เพิ่มหัวข้อที่แจ้งในเอกสาร แล้วเรียกตรวจอีกครั้ง การตรวจนี้ยืนยันเฉพาะโครงสร้าง Markdown

@@ -1,5 +1,5 @@
 ---
-name: sa-doc-drafter
+name: draft
 description: Draft requirements, API specifications, architecture decision records, or test plans from a brief and optional source documents.
 disable-model-invocation: true
 ---
@@ -21,7 +21,7 @@ Before reading project documents or drafting, load the configured ClaudeDocs ref
 
 ## Start the conversation
 
-The user can invoke this skill with `/sa-doc-drafter` and no arguments. After the private reference loads:
+The user can invoke this skill with `/sa-doc:draft` and no arguments. After the private reference loads:
 
 1. Check the invocation, current conversation, and available workspace for the document type, brief, and any source documents.
 2. If the brief or goal is missing, ask what document the user needs and invite them to attach the brief, paste notes, or describe the goal in their own words.

@@ -4,7 +4,7 @@
 
 **Goal:** Build and publish a local-loadable Claude Code plugin with three SA document skills and a guarded, per-machine private-reference reader.
 
-**Architecture:** Package `sa-doc-analyzer`, `sa-doc-drafter`, and `sa-doc-editor` as plugin skills. A Python standard-library helper loads the private reference only when a machine-local path and explicit model-context opt-in are set. Markdown templates and a non-mutating validator support four example SA document types.
+**Architecture:** Package `analyze`, `draft`, and `edit` as skills under plugin `sa-doc`. A Python standard-library helper loads the private reference only when a machine-local path and explicit model-context opt-in are set. Markdown templates and a non-mutating validator support four example SA document types.
 
 **Tech Stack:** Claude Code plugin manifest, Markdown, Python 3 standard library, Git.
 
@@ -41,7 +41,7 @@ Review these conditions by reading the implementation and diff; no automated tes
 - Consumes: `SA_CLAUDE_DOCS_PATH`, `SA_CLAUDE_DOCS_ALLOW_MODEL_CONTEXT`.
 - Produces: a read-only CLI that prints one private Markdown/plain-text/extensionless text file to stdout only after both settings pass; exits nonzero with an actionable message otherwise.
 
-- [x] Add plugin metadata for `sa-document-tools`, version `0.1.0`, and a concise description.
+- [x] Add plugin metadata for `sa-doc`, version `0.1.0`, and a concise description.
 - [x] Implement the loader for one explicit text file, rejecting directories, symlink/reparse path components, UNC paths, and remote Windows drives; use a bounded, descriptor-based read with strict UTF-8 decoding and no network API or file writes.
 - [x] Review the code path to confirm consent is checked before opening any private file and diagnostics do not print the configured absolute path or file contents.
 
@@ -65,9 +65,9 @@ Review these conditions by reading the implementation and diff; no automated tes
 ### Task 3: Three Claude Code skills
 
 **Files:**
-- Create: `skills/sa-doc-analyzer/SKILL.md`
-- Create: `skills/sa-doc-drafter/SKILL.md`
-- Create: `skills/sa-doc-editor/SKILL.md`
+- Create: `skills/analyze/SKILL.md`
+- Create: `skills/draft/SKILL.md`
+- Create: `skills/edit/SKILL.md`
 
 **Interfaces:**
 - Each skill invokes the private-context loader before its work and stops if the helper reports missing configuration or consent.

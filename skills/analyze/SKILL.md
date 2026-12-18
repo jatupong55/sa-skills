@@ -1,5 +1,5 @@
 ---
-name: sa-doc-analyzer
+name: analyze
 description: Analyze software requirements and SA documents for structure, traceable facts, gaps, conflicts, assumptions, and questions.
 disable-model-invocation: true
 ---
@@ -21,7 +21,7 @@ Before reading project documents or analyzing the request, load the configured C
 
 ## Start the conversation
 
-The user can invoke this skill with `/sa-doc-analyzer` and no arguments. After the private reference loads:
+The user can invoke this skill with `/sa-doc:analyze` and no arguments. After the private reference loads:
 
 1. Check the invocation, current conversation, and available workspace for the source document.
 2. If no source document is available, ask the user to attach it or provide a path Claude Code can access. Invite them to mention an analysis focus if they have one; this is optional.
